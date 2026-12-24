@@ -90,7 +90,7 @@ public sealed partial class Plugin
     // -----------------------------------------------------------------------
 
     private CombatLogAssembler LogAssembler
-        => _logAssembler ??= new CombatLogAssembler(_services);
+        => _logAssembler ??= new CombatLogAssembler(_services, () => _publishChannel);
 
     // -----------------------------------------------------------------------
     // Settings accessors (expose to Plugin.Settings.cs if a UI toggle is added)

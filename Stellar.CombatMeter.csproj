@@ -159,9 +159,7 @@
     <!-- 2.17.0: Korean (한국어) catalog; ko needs framework ≥ 2.21.0 (set via registry minModSystemVersion at release). -->
     <!-- 3.2.0: heal skill rows upload `eff` (healing that restored HP). SERVER FIRST: a logs worker whose schema lacks
          skillAgg.eff rejects the whole upload, so release only after StellarLogs feat/effective-healing is live. -->
-    <!-- 3.2.0 (cont.): uploads carry the game's own server channel; needs framework 2.42.0
-         IGameEnvironment.PublishChannel. The 2.42.0-local.region.1 references below are a LOCAL pack: flip all of them
-         (and the test project's) to plain 2.42.0 once that framework is published. -->
+    <!-- 3.2.0 (cont.): uploads carry the game's own server channel, read by the plugin itself (LogUpload/GameServer.cs). -->
     <Version>3.2.0</Version>
     <Deterministic>true</Deterministic>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -215,9 +213,9 @@
          until the release. MUST be flipped to plain "2.39.0" on all three (and the test project) once framework
          2.39.0 publishes (purge ~/.nuget/packages/stellar.*/2.39.0-local.rowbadge.* first); the registry
          manifest's minimum framework becomes 2.39.0 at that same release (was 2.33.0). -->
-    <PackageReference Include="Stellar.Abstractions" Version="2.42.0-local.region.1" />
-    <PackageReference Include="Stellar.PluginContracts" Version="2.42.0-local.region.1" />
-    <PackageReference Include="Stellar.Plugin.InteropRefs" Version="2.42.0-local.region.1" />
+    <PackageReference Include="Stellar.Abstractions" Version="2.39.0" />
+    <PackageReference Include="Stellar.PluginContracts" Version="2.39.0" />
+    <PackageReference Include="Stellar.Plugin.InteropRefs" Version="2.39.0" />
     <!-- Managed ECDSA. System.Security.Cryptography's ECDsa is OS/CNG-backed and its SignData throws
          NTE_NOT_SUPPORTED (0x80090029) under Wine/Proton, breaking signed uploads + per-install claims
          (P2-SIGNING, 2026-06-30). BouncyCastle is pure-managed — works identically on Windows AND Wine.

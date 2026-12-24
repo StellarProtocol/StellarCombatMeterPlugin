@@ -93,7 +93,7 @@ internal sealed record LogHeader(
     // (POST .../run/{region}/{levelUuid}/events per chunk). 0 on the manual path (no chunks; events: []
     // is the whole story). Always emitted (even 0) so the server knows whether to await chunks.
     int EventChunks = 0,
-    // The game's own server channel (framework 2.42.0). The site refuses a 3.2.0+ upload without it, or one that
+    // The game's own server channel (GameServer). The site refuses a 3.2.0+ upload without it, or one that
     // does not match Region. Omitted from the JSON when null.
     int? PublishChannel = null);
 

@@ -62,7 +62,7 @@ public sealed partial class Plugin
             var nonce = Guid.NewGuid().ToString("N");
             var entriesJson = PortraitReport.WriteEntries(entries);
             var sig = SignPortraits(SignerKey, PortraitReport.CanonicalPayload(localUid, nonce, entriesJson));
-            var body = PortraitReport.WriteBody(localUid, nonce, sig, entriesJson, _services.GameEnvironment.RegionCode);
+            var body = PortraitReport.WriteBody(localUid, nonce, sig, entriesJson, UploadRegion);
 
             _services.Log.Info($"[CombatMeter.Portraits] Reporting {entries.Count} changed portrait(s).");
             PortraitUploader.UploadFireAndForget(body, (ok, status, respBody) =>
@@ -321,7 +321,7 @@ public sealed partial class Plugin
         var nonce = Guid.NewGuid().ToString("N");
         var entriesJson = PortraitReport.WriteEntries(new List<PortraitEntry> { entry });
         var sig = SignPortraits(SignerKey, PortraitReport.CanonicalPayload(localUid, nonce, entriesJson));
-        var body = PortraitReport.WriteBody(localUid, nonce, sig, entriesJson, _services.GameEnvironment.RegionCode);
+        var body = PortraitReport.WriteBody(localUid, nonce, sig, entriesJson, UploadRegion);
 
         _services.Log.Info($"[CombatMeter.MasterScore] Sending refreshed master score {score} for self.");
         PortraitUploader.UploadFireAndForget(body, (ok, status, _) =>

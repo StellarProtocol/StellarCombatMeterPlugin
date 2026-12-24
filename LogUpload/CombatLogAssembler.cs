@@ -19,11 +19,9 @@ namespace Stellar.CombatMeter.LogUpload;
 internal sealed partial class CombatLogAssembler
 {
     private readonly IPluginServices _services;
+    private readonly Func<int> _channel;   // the game's own server channel (GameServer)
 
-    internal CombatLogAssembler(IPluginServices services)
-    {
-        _services = services;
-    }
+    internal CombatLogAssembler(IPluginServices services, Func<int> channel) => (_services, _channel) = (services, channel);
 
     /// <summary>
     /// Builds the complete <see cref="CombatLog"/> ready for signing and upload.
@@ -114,13 +112,13 @@ internal sealed partial class CombatLogAssembler
             LogId:        logId,
             CapturedAtMs: nowMs,
             GameVersion:  _services.GameEnvironment.GameVersion,
-            Region:       _services.GameEnvironment.RegionCode,
+            Region:       GameServer.RegionOf(_channel()) ?? "unknown",
             FrameworkVer: frameworkVer,
             PluginVer:    pluginVer,
             Privacy:      "unlisted",              // default; TODO(SP1): expose per-user privacy pref in settings
             Encounter:    encounter,
             Uploader:     uploaderUnsigned,
-            EventChunks:  eventChunks, PublishChannel: _services.GameEnvironment.PublishChannel);
+            EventChunks:  eventChunks, PublishChannel: _channel());
 
         // Plugin-authoritative aggregates (uncapped) ride alongside the (capped) raw event detail track.
         var derived = DerivedBuilder.Build(entry, truncatedEvents, truncatedBuffEvents, truncatedSheetEvents);
