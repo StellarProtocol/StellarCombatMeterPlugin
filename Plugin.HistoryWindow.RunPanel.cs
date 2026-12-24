@@ -65,9 +65,10 @@ public sealed partial class Plugin
             new CellElement(new ConditionalElement(() => _selectedSegments.Length > 1 && CurrentRegionUploadable,
                 NeutralButton(UploadAllLabel, AskUploadAll, allW,
                     () => _runUploadQueue.Count == 0 && !_allUploaded && !UploadBelowFloor && _uploadBlock != UploadBlock.Off))),
-            RunIconButton(() => CopiedFlashing() ? _checkmarkPng : _linkPng,
+            // Copy link is an upload hint too: hidden on an unsupported region (Delete stays at the row's right edge).
+            new ConditionalElement(() => CurrentRegionUploadable, RunIconButton(() => CopiedFlashing() ? _checkmarkPng : _linkPng,
                 hover => CopiedFlashing() ? Readable(SuccessColor(), NeutralFill()) : hover ? TextColor() : MutedColor(),
-                danger: false, CopyUploadLink, () => _selUrl != null),
+                danger: false, CopyUploadLink, () => _selUrl != null)),
             RunIconButton(() => _trashPng, _ => Readable(ProblemText, NeutralFill()),
                 danger: true, AskDeleteSelected, () => _selectedSession != null),
         }, Gap: 6f);
