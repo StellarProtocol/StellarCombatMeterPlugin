@@ -22,14 +22,25 @@ public sealed partial class Plugin
         => new ConditionalElement(() => CurrentRegionUploadable, content,
             SettingsTabColumn(RegionNoticePanel(captionKey)), Fill: true);
 
+    // Two lines of plain 14 px text — the same 36 px slot as the Uploads tab's "update the plugin" notice. Every locale's
+    // notice wraps to two lines at this width (fil, the longest, is ~140 characters).
+    private const float RegionNoticeH = 36f;
+
+    // A Row centres its children vertically and can't top-align, so the row is pinned to the two-line height and the
+    // badge sits in a Column of exactly that height (badge + filler below): the badge lands on the first line and the
+    // text fills the row from the top. ⚠️ NOT the always-true Fill Conditional top-align trick: in this fixed-height
+    // window its flexible height escaped through the Row and the panel, so the panel stretched into the tab's slack
+    // and the text floated to the middle of it (in-game, Global client, 2026-12-25).
     private HudElement RegionNoticePanel(string captionKey) => SectionPanel(() => _loc.T(captionKey), null,
         new RowElement(new HudElement[]
         {
-            // A Row centres its children vertically, so a lone badge would float to the middle of a two-line notice: the
-            // always-true Fill Conditional around a Column top-aligns it (KB WindowBuilder-Patterns "Top-align inside a row").
-            new CellElement(new ConditionalElement(() => true, new ColumnElement(new[] { InfoBadge() }), Fill: true),
-                Width: HelpSize),
-            new CellElement(new TextElement(RegionNoticeText, Color: () => TextColor()) { MaxLines = 3 }, Weight: 1f),
+            new SpacerElement(0f, RegionNoticeH),
+            new CellElement(new ColumnElement(new HudElement[]
+            {
+                InfoBadge(),
+                new SpacerElement(0f, RegionNoticeH - HelpSize - 0.01f),   // − the 0.01 gap: exactly RegionNoticeH
+            }, Gap: 0.01f), Width: HelpSize),
+            new CellElement(new TextElement(RegionNoticeText, Color: () => TextColor()) { MaxLines = 2 }, Weight: 1f),
         }, Gap: 8f));
 
     // The round "i": the house "?" help dot's exact shape and colours (24 × 24, Neutral fill, bold 12 Neutral-text
