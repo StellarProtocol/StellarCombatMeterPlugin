@@ -26,4 +26,23 @@ internal static class RegionGate
     internal static bool IsUploadableCode(string? code)
         => string.Equals(code, "sea", StringComparison.OrdinalIgnoreCase)
         || string.Equals(code, "jp", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Catalog key of the player-facing name for a region wire code (<c>IGameEnvironment.RegionCode</c>), shown
+    /// in the "uploads aren't available for your game region ({0})" notice: global / cn / tw / unknown (and a blank
+    /// code, which reads as unknown). Null = no translated name → show <see cref="RawDisplayName"/> instead. Matched on
+    /// the trimmed code, case-insensitive, so a newer framework's casing can't fall through to the raw code.</summary>
+    internal static string? DisplayNameKey(string? code)
+    {
+        var c = code?.Trim();
+        if (string.IsNullOrEmpty(c) || Is(c, "unknown")) return "cfg.region.name.unknown";
+        if (Is(c, "global")) return "cfg.region.name.global";
+        if (Is(c, "cn")) return "cfg.region.name.cn";
+        if (Is(c, "tw")) return "cfg.region.name.tw";
+        return null;
+    }
+
+    /// <summary>Fallback name for a code with no catalog entry: the code itself, trimmed and upper-cased ("kr" → "KR").</summary>
+    internal static string RawDisplayName(string? code) => (code ?? "").Trim().ToUpperInvariant();
+
+    private static bool Is(string code, string wire) => string.Equals(code, wire, StringComparison.OrdinalIgnoreCase);
 }

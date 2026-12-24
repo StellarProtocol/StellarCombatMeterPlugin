@@ -49,4 +49,32 @@ public class RegionGateTests
     [InlineData(null)]
     public void Other_stored_payload_regions_are_refused(string? code)
         => Assert.False(RegionGate.IsUploadableCode(code));
+
+    // Region name in the Settings "uploads aren't available for your game region ({0})" notice (option B, 2026-12-25).
+    [Theory]
+    [InlineData("global", "cfg.region.name.global")]
+    [InlineData("GLOBAL", "cfg.region.name.global")]
+    [InlineData("cn", "cfg.region.name.cn")]
+    [InlineData("tw", "cfg.region.name.tw")]
+    [InlineData(" Tw ", "cfg.region.name.tw")]
+    [InlineData("unknown", "cfg.region.name.unknown")]
+    [InlineData("", "cfg.region.name.unknown")]
+    [InlineData("  ", "cfg.region.name.unknown")]
+    [InlineData(null, "cfg.region.name.unknown")]
+    public void Known_region_codes_map_to_a_catalog_name(string? code, string key)
+        => Assert.Equal(key, RegionGate.DisplayNameKey(code));
+
+    [Theory]
+    [InlineData("kr")]
+    [InlineData("sea")]
+    [InlineData("jp")]
+    public void Other_region_codes_have_no_catalog_name(string code)
+        => Assert.Null(RegionGate.DisplayNameKey(code));
+
+    [Theory]
+    [InlineData("kr", "KR")]
+    [InlineData(" eu ", "EU")]
+    [InlineData(null, "")]
+    public void Raw_region_name_is_the_upper_cased_code(string? code, string expected)
+        => Assert.Equal(expected, RegionGate.RawDisplayName(code));
 }
