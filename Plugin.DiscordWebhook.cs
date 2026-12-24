@@ -68,6 +68,7 @@ public sealed partial class Plugin
 
     internal void SendDiscordTest()
     {
+        if (!DiscordRegionAllowedOrWarn()) return;   // the test buttons live in the hidden Uploads tab; gate anyway
         _discordTestOk = false;
         var probe = new DiscordRunSummary("CombatMeter", "test", 0, 1,
             new[] { new DiscordPlayerRow("Webhook connected ✓", 0, 0, 0) }, null);
@@ -79,6 +80,7 @@ public sealed partial class Plugin
     // REAL stats (falls back to the sample if no run yet) and posts it as a webhook attachment.
     internal void SendDiscordCardTest()
     {
+        if (!DiscordRegionAllowedOrWarn()) return;   // the test buttons live in the hidden Uploads tab; gate anyway
         var model = BuildCardFromLatestRun() ?? SampleCardModel();
         var png = DiscordCardRenderer.Render(model, s => _services.Log.Info(s));
         _discordTestOk = false;
@@ -258,6 +260,7 @@ public sealed partial class Plugin
     private void NotifyDiscordRunEnded(long levelUuid)
     {
         if (!_discordEnabled || levelUuid == 0 || _discordPosted.Contains(levelUuid)) return;
+        if (!DiscordRegionAllowedOrWarn()) return;   // unsupported region: no card, no pending entry (Plugin.RegionGate.cs)
 
         var entries = _history.Where(e => e.LevelUuid == levelUuid).ToList();
         if (entries.Count == 0) return;
@@ -280,6 +283,9 @@ public sealed partial class Plugin
     private void DrainDiscordPendingPosts()
     {
         if (_discordPending.Count == 0) return;
+        // A post queued before the gate closed (it can't be, today — the region latches before a run ends — but the
+        // gate is the rule): drop it rather than send it later.
+        if (!DiscordRegionAllowedOrWarn()) { _discordPending.Clear(); return; }
         var now = _services.CombatSnapshot.ServerNowMs;
         for (int i = _discordPending.Count - 1; i >= 0; i--)
         {

@@ -204,7 +204,9 @@ public sealed partial class Plugin
     internal string SettingsStatusText()
     {
         int view = _viewMode == ViewMode.List ? 0 : IsRaid20View ? 2 : 1;
-        int uploads = UploadsSummary();
+        // A region the log server doesn't accept uploads nothing whatever the policy says → "uploads off" (existing key).
+        // Part of the key, so the line re-composes when the region latches.
+        int uploads = CurrentRegionUploadable ? UploadsSummary() : 2;
         int key = (_paused ? 1 : 0) | view << 1 | (AutoArchiveEnabled ? 1 : 0) << 3 | uploads << 4;
         string lang = _loc.Language;
         if (key == _statusKey && ReferenceEquals(lang, _statusLang)) return _statusText;
