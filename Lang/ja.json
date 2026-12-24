@@ -313,6 +313,7 @@
   "history.upload.status.noRunId": "ランIDがないためアップロードできません",
   "history.upload.status.off": "このコンテンツのアップロードはオフです",
   "history.upload.status.oldRun": "旧バージョンで記録 — アップロードできません",
+  "history.upload.status.region": "このゲームリージョンはログのアップロードに対応していません",
   "history.upload.status.update": "CombatMeter を更新するとアップロードできます",
   "history.upload.thisRun": "このランをアップロード",
   "history.upload.uploading": "アップロード中…",

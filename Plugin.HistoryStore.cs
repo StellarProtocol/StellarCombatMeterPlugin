@@ -118,6 +118,7 @@ public sealed partial class Plugin
         if (bytes is not null)
             foreach (var blob in ReUploadContainer.ReferencedBlobs(bytes)) _services.Data.Delete(blob);
         _services.Data.Delete(name);
+        _regionRefused.Remove(e);   // every evict/delete/clear path lands here — unroot the region-refusal mark too
     }
 
     // Belt-and-braces: drop any replay container with no matching live entry (e.g. left by a crash mid-evict),

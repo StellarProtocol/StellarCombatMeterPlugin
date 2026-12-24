@@ -61,7 +61,8 @@ public sealed partial class Plugin
                 Weight: 1f),
             new CellElement(new ConditionalElement(() => _selectedSegments.Length > 1,
                 NeutralButton(UploadAllLabel, AskUploadAll, allW,
-                    () => _runUploadQueue.Count == 0 && !_allUploaded && !UploadBelowFloor && _uploadBlock != UploadBlock.Off))),
+                    () => _runUploadQueue.Count == 0 && !_allUploaded && !UploadBelowFloor && _uploadBlock != UploadBlock.Off
+                          && CurrentRegionUploadable))),   // every segment would be refused locally — don't offer it
             RunIconButton(() => CopiedFlashing() ? _checkmarkPng : _linkPng,
                 hover => CopiedFlashing() ? Readable(SuccessColor(), NeutralFill()) : hover ? TextColor() : MutedColor(),
                 danger: false, CopyUploadLink, () => _selUrl != null),
@@ -156,6 +157,7 @@ public sealed partial class Plugin
                 UploadBlock.NoRunId => _loc.T("history.upload.status.noRunId"),
                 UploadBlock.OldRun  => _loc.T("history.upload.status.oldRun"),
                 UploadBlock.Update  => _loc.T("history.upload.status.update"),
+                UploadBlock.Region  => _loc.T("history.upload.status.region"),
                 _                   => _loc.T("history.upload.status.off"),
             });
         }

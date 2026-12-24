@@ -313,6 +313,7 @@
   "history.upload.status.noRunId": "Walang run id — hindi ma-upload",
   "history.upload.status.off": "Naka-off ang upload ng content na ito",
   "history.upload.status.oldRun": "Naitala ng lumang bersyon — hindi ma-upload",
+  "history.upload.status.region": "Hindi suportado ang pag-upload ng log sa region na ito ng laro",
   "history.upload.status.update": "I-update ang CombatMeter para makapag-upload",
   "history.upload.thisRun": "I-upload ang run",
   "history.upload.uploading": "Nag-a-upload…",

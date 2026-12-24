@@ -313,6 +313,7 @@
   "history.upload.status.noRunId": "공략 ID가 없어 업로드할 수 없습니다",
   "history.upload.status.off": "이 콘텐츠는 업로드가 꺼져 있습니다",
   "history.upload.status.oldRun": "구버전에서 기록됨 — 업로드할 수 없습니다",
+  "history.upload.status.region": "이 게임 지역은 로그 업로드를 지원하지 않습니다",
   "history.upload.status.update": "CombatMeter를 업데이트하면 업로드할 수 있습니다",
   "history.upload.thisRun": "이 공략 업로드",
   "history.upload.uploading": "업로드 중…",

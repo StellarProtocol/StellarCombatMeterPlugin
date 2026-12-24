@@ -313,6 +313,7 @@
   "history.upload.status.noRunId": "No run id — can't be uploaded",
   "history.upload.status.off": "Uploads are off for this content",
   "history.upload.status.oldRun": "Recorded by an old version — can't be uploaded",
+  "history.upload.status.region": "Log uploads aren't supported for this game region",
   "history.upload.status.update": "Update CombatMeter to upload",
   "history.upload.thisRun": "Upload this run",
   "history.upload.uploading": "Uploading…",

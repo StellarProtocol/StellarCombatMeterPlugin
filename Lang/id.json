@@ -313,6 +313,7 @@
   "history.upload.status.noRunId": "Tidak ada ID run — tidak bisa diunggah",
   "history.upload.status.off": "Unggahan konten ini mati",
   "history.upload.status.oldRun": "Direkam versi lama — tidak bisa diunggah",
+  "history.upload.status.region": "Unggahan log tidak didukung untuk region game ini",
   "history.upload.status.update": "Perbarui CombatMeter untuk mengunggah",
   "history.upload.thisRun": "Unggah run ini",
   "history.upload.uploading": "Mengunggah…",

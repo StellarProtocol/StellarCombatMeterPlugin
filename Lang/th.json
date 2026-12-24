@@ -313,6 +313,7 @@
   "history.upload.status.noRunId": "ไม่มีรหัสรัน — อัปโหลดไม่ได้",
   "history.upload.status.off": "ปิดการอัปโหลดเนื้อหานี้อยู่",
   "history.upload.status.oldRun": "บันทึกด้วยเวอร์ชันเก่า — อัปโหลดไม่ได้",
+  "history.upload.status.region": "ภูมิภาคเกมนี้ไม่รองรับการอัปโหลดล็อก",
   "history.upload.status.update": "อัปเดต CombatMeter เพื่ออัปโหลด",
   "history.upload.thisRun": "อัปโหลดรันนี้",
   "history.upload.uploading": "กำลังอัปโหลด…",

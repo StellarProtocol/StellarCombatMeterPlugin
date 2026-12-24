@@ -32,7 +32,7 @@ public sealed partial class Plugin
     {
         try
         {
-            if (!RegionKnownOrWarn()) return;                            // Task 12: withhold — region rides the batch body
+            if (!RegionUploadableOrWarn()) return;                       // Task 12: withhold (Sea/Jp only) — region rides the batch body
             var members = _services.PartyRoster.Members;                 // empty on solo/NPC runs — self is covered below
             _portraitHashes ??= LoadPortraitHashes();
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -298,7 +298,7 @@ public sealed partial class Plugin
     /// fresh master score, via the existing signed <see cref="PortraitUploader"/> path. Other
     /// identity fields are omitted (0) — the server's <c>mergeIdentity</c> <c>&gt;0</c> guard
     /// ignores them, so this cannot clobber previously-reported name/guild/etc.</summary>
-    // Not re-gated on RegionKnownOrWarn() here: the sole caller (RefreshAndSendSelfMasterScore,
+    // Not re-gated on RegionUploadableOrWarn() here: the sole caller (RefreshAndSendSelfMasterScore,
     // invoked from AssembleAndUpload) already passed that gate before reaching this method, and
     // RefreshAndSendSelfMasterScore unconditionally persists lastSentKey right after this call —
     // an unreachable early-return here would silently desync that bookkeeping if this method were
