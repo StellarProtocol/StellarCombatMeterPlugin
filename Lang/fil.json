@@ -537,6 +537,7 @@
   "upload.policy.help": "   auto = kusang nag-a-upload · manual = kapag pinindot mo lang ang upload · off = hindi kailanman.",
   "upload.refreshContent": "I-refresh ang listahan ng content",
   "upload.segment": "⤓ I-upload ang segment",
+  "upload.serverUnsupported": "Naka-off ang uploads: SEA at Japan/Korea servers lang ang supported sa ngayon.",
   "upload.status.noRunId": "Na-archive bago na-save ang run-id — ulitin ang laban para ma-upload ito.",
   "upload.status.offForContent": "Naka-off ang upload ng content na ito — nakatala pa rin ang run nang lokal. I-on ang cell nito sa Mga Setting para maipadala.",
   "upload.status.oldVersion": "Naitala ng lumang build — naka-save nang lokal, pero hindi ito tatanggapin ng server (kahit mag-update ka). I-update ang plugin para ma-upload ang mga bagong run.",

@@ -120,7 +120,7 @@ internal sealed partial class CombatLogAssembler
             Privacy:      "unlisted",              // default; TODO(SP1): expose per-user privacy pref in settings
             Encounter:    encounter,
             Uploader:     uploaderUnsigned,
-            EventChunks:  eventChunks);
+            EventChunks:  eventChunks, PublishChannel: _services.GameEnvironment.PublishChannel);
 
         // Plugin-authoritative aggregates (uncapped) ride alongside the (capped) raw event detail track.
         var derived = DerivedBuilder.Build(entry, truncatedEvents, truncatedBuffEvents, truncatedSheetEvents);

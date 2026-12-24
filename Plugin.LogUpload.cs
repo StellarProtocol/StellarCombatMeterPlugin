@@ -92,20 +92,6 @@ public sealed partial class Plugin
     private CombatLogAssembler LogAssembler
         => _logAssembler ??= new CombatLogAssembler(_services);
 
-    private bool _warnedUnknownRegion;
-
-    /// <summary>Spec §2: withhold uploads when the install's region is undetected; environment.region config rescues.</summary>
-    private bool RegionKnownOrWarn()
-    {
-        if (_services.GameEnvironment.Region != GameRegion.Unknown) return true;
-        if (!_warnedUnknownRegion)
-        {
-            _warnedUnknownRegion = true;
-            _services.Log.Warning("[CombatMeter.SP1] Game region UNKNOWN — uploads withheld. Set environment.region (sea|jp) in stellar.framework.config.json to override.");
-        }
-        return false;
-    }
-
     // -----------------------------------------------------------------------
     // Settings accessors (expose to Plugin.Settings.cs if a UI toggle is added)
     // -----------------------------------------------------------------------
@@ -217,7 +203,7 @@ public sealed partial class Plugin
             // positions POST in FinalizeAndMaybeUploadReplay (a failure there = permanent loss). Retain
             // exactly like the policy-off / tier paths above so the run's true bodies survive locally
             // for a later manual push. (The retained summary bakes region "unknown" — a verbatim push
-            // before environment.region is configured will be refused server-side, but the bytes are
+            // will be refused server-side, but the bytes are
             // no longer destroyed.)
             RetainWithoutUpload(entry, replayDoc);
             return false;
