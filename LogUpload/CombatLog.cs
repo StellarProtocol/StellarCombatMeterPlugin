@@ -77,8 +77,9 @@ internal sealed record ActorAgg(
 
 // Luckys/CritLuckys/Top/Min are additive v1 extensions — absent on old uploads, so consumers
 // treat them as optional. Heal rows reuse the shape (Total = healing; CritLuckys/Min unused = 0).
+// Effective (heal rows only) = healing that restored HP; null is not written, so it reads as "not measured".
 internal sealed record SkillAgg(int SkillId, long Total, int Hits, int Crits,
-    int Luckys = 0, int CritLuckys = 0, long Top = 0, long Min = 0);
+    int Luckys = 0, int CritLuckys = 0, long Top = 0, long Min = 0, long? Effective = null);
 internal sealed record TakenAgg(int SkillId, long Total, int Hits, long Top = 0);
 internal sealed record DeathRec(long Ms, string Victim, int Skill);
 internal sealed record SeriesBlock(int BucketMs, IReadOnlyDictionary<string, ActorSeries> PerActor);

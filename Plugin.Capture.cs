@@ -193,11 +193,7 @@ public sealed partial class Plugin
         if (d.Amount > s.TopHeal) s.TopHeal = d.Amount;
         s.EffectiveHealing += d.ActualAmount;   // real applied heal; total − effective = overheal
         if (!s.BySkill.TryGetValue(d.SkillId, out var hsk)) { hsk = new SkillStats(); s.BySkill[d.SkillId] = hsk; }
-        hsk.HealTotal += d.Amount;
-        hsk.HealHits  += 1;
-        if (d.IsCrit) hsk.HealCrits += 1;
-        if (d.IsLucky) hsk.HealLuckys += 1;
-        if (d.Amount > hsk.HealTop) hsk.HealTop = d.Amount;
+        hsk.AddHeal(d.Amount, d.ActualAmount, d.IsCrit, d.IsLucky);
         if (_combatActive) TimelineFor(d.SourceId).Add(TimelineChannel.Healing, d.TimestampMs, _combatStartMs, d.Amount);
     }
 

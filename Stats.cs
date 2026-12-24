@@ -75,6 +75,24 @@ internal sealed class SkillStats
     public int  HealLuckys;
     public long HealTop;
 
+    /// <summary>Healing by this skill that actually restored HP. Null = not known, which must reach the upload as
+    /// ABSENT: 0 would claim every heal was overheal. Deliberately NOT in HistoryStore: released readers reject an entry
+    /// holding an unknown key inside a skill row, so a rollback would drop the player's history.</summary>
+    public long? HealEffective;
+
+    /// <summary>Adds one heal. A skill whose earlier heals were never measured (a session restored from disk)
+    /// stays null: a partial sum would understate it.</summary>
+    public void AddHeal(long amount, long actualAmount, bool isCrit, bool isLucky)
+    {
+        if (HealHits == 0) HealEffective = 0;
+        HealTotal += amount;
+        HealHits += 1;
+        if (isCrit) HealCrits += 1;
+        if (isLucky) HealLuckys += 1;
+        if (amount > HealTop) HealTop = amount;
+        if (HealEffective is { } soFar) HealEffective = soFar + actualAmount;
+    }
+
     /// <summary>Field-complete copy — archive deep-copies MUST use this, never hand-listed
     /// initializers (a hand copy silently dropped the v4 fields from every upload).</summary>
     public SkillStats Clone() => (SkillStats)MemberwiseClone();
