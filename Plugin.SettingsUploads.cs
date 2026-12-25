@@ -30,9 +30,10 @@ public sealed partial class Plugin
     private static readonly UploadPolicyState[] StatsStates  = { UploadPolicyState.Auto, UploadPolicyState.Manual, UploadPolicyState.Off };
     private static readonly UploadPolicyState[] ReplayStates = { UploadPolicyState.Auto, UploadPolicyState.Off };
 
-    private HudElement BuildUploadsTab() => SettingsTabColumn(TwoColumns(
+    // A region the log server doesn't accept → the whole tab is the region notice (Plugin.RegionNotice.cs, option B).
+    private HudElement BuildUploadsTab() => RegionGatedTab(SettingsTabColumn(TwoColumns(
         new[] { UploadsPolicyPanel() },
-        new[] { DiscordPanel(), UploadTargetSection() }));
+        new[] { DiscordPanel(), UploadTargetSection() })), "cfg.uploads.title");
 
     // ── UPLOADS TO STELLARLOGS ────────────────────────────────────────────────────────────────────────────────────
     private HudElement UploadsPolicyPanel()

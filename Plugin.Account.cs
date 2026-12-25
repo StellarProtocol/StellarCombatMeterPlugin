@@ -46,7 +46,9 @@ public sealed partial class Plugin
     // (Plugin.Localization.cs).
     private const float LinkLabelW = 48f;
 
-    private HudElement BuildAccountTab() => SettingsTabColumn(
+    // A region the log server doesn't accept → the region notice instead (Plugin.RegionNotice.cs, option B): no code
+    // field, no Link button. SubmitLinkCode refuses on its own too.
+    private HudElement BuildAccountTab() => RegionGatedTab(SettingsTabColumn(
         SectionPanel(() => _loc.T("cfg.account.title"), () => _linkedThisSession ? _loc.T("cfg.account.linked") : "",
             new TextElement(() => _loc.T("cfg.account.explainer"), Color: () => MutedColor()) { MaxLines = 2 },
             new RowElement(new HudElement[]
@@ -61,7 +63,7 @@ public sealed partial class Plugin
                     1 => SuccessText(),
                     2 => ErrorText(),
                     _ => MutedColor(),
-                }, NoWrap: true) { Ellipsize = true }, 20f)));
+                }, NoWrap: true) { Ellipsize = true }, 20f))), "cfg.account.title");
 
     private void OnSubmitLinkCode(string val)
     {
@@ -74,6 +76,13 @@ public sealed partial class Plugin
     // status line is best-effort feedback — no fragile cross-thread UI refresh is required.
     private void SubmitLinkCode()
     {
+        // Safety net under the hidden Account UI: a claim links this character to a StellarLogs account, which only
+        // the Sea/Jp log server serves — never POST /claim/submit from another region, however this got called.
+        if (!CurrentRegionUploadable)
+        {
+            _services.Log.Warning($"[CombatMeter] link-to-site refused: game region '{_services.GameEnvironment.RegionCode}' is not supported by StellarLogs.");
+            return;
+        }
         var code = (_linkCode ?? string.Empty).Trim();
         if (code.Length == 0) { SetLinkStatus(_loc.T("account.status.enterCode")); return; }
         var localUid = LocalUidForUpload();

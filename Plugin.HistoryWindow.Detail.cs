@@ -58,15 +58,18 @@ public sealed partial class Plugin
     // Why the selected archive can't be uploaded right now → no Upload pill; the status line reads "Not uploaded · <why>"
     // (rule 22: status is plain text). Re-evaluated on the ~10 Hz snapshot tick (the policy can change in Settings
     // while History is open).
-    private enum UploadBlock { None, NoRunId, OldRun, Update, Off }
+    private enum UploadBlock { None, NoRunId, OldRun, Update, Off, Region }
     private UploadBlock _uploadBlock;
 
     private void RefreshUploadBlock()
     {
         if (_selectedSession is not { } s) { _uploadBlock = UploadBlock.None; return; }
-        // Same gates, same order, as UploadHistoryEntry: below the server floor, an Outdated run (its baked-in old
-        // pluginVer is 426'd forever), the content's stats cell off, a pre-run-id archive (/run/0 would collide).
+        // Same gates, same order, as UploadHistoryEntry: below the server floor, a region the log server doesn't
+        // accept (this client's, or — known only after a refused push — the retained payload's), an Outdated run
+        // (its baked-in old pluginVer is 426'd forever), the content's stats cell off, a pre-run-id archive (/run/0
+        // would collide). All O(1) reads: this runs on the ~10 Hz snapshot tick.
         _uploadBlock = UploadBelowFloor ? UploadBlock.Update
+            : !CurrentRegionUploadable || _regionRefused.Contains(s) ? UploadBlock.Region
             : UploadStateFor(s) == UploadPhase.Outdated ? UploadBlock.OldRun
             : !UploadPolicy.Allows(EffectivePolicyFor(s, UploadArtifact.Stats), UploadTrigger.Manual) ? UploadBlock.Off
             : s.LevelUuid == 0 ? UploadBlock.NoRunId

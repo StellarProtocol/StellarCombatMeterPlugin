@@ -51,20 +51,24 @@ public sealed partial class Plugin
             _loc.T("history.upload.retry"));
         float allW = MaxBoldLabelW(13, _loc.TFormat("history.upload.all", MaxSegmentChips),
             _loc.TFormat("upload.uploadingLeft", MaxSegmentChips));
+        // A client region the log server doesn't accept (approved option B, Plugin.RegionNotice.cs): the Upload pill, the
+        // upload status text and "Upload all" are hidden outright — no per-run "can't upload" message; Settings explains it
+        // once. The strut keeps the row height and the weighted tail cell keeps the icon buttons where they are.
         return new RowElement(new HudElement[]
         {
             new SpacerElement(1f, PillHeight),
-            new ConditionalElement(() => _runStatus == RunStatus.Pill,
+            new ConditionalElement(() => CurrentRegionUploadable, new ConditionalElement(() => _runStatus == RunStatus.Pill,
                 PrimaryButton(UploadPillLabel, UploadSelectedClicked, upW, CanUploadSelected),
-                new TextElement(() => _statusWord, Color: StatusWordColor, NoWrap: true, FontSize: 13) { Bold = true }),
-            new CellElement(new TextElement(() => _statusTail, Color: () => MutedColor(), NoWrap: true) { Ellipsize = true },
-                Weight: 1f),
-            new CellElement(new ConditionalElement(() => _selectedSegments.Length > 1,
+                new TextElement(() => _statusWord, Color: StatusWordColor, NoWrap: true, FontSize: 13) { Bold = true })),
+            new CellElement(new TextElement(() => CurrentRegionUploadable ? _statusTail : "", Color: () => MutedColor(),
+                NoWrap: true) { Ellipsize = true }, Weight: 1f),
+            new CellElement(new ConditionalElement(() => _selectedSegments.Length > 1 && CurrentRegionUploadable,
                 NeutralButton(UploadAllLabel, AskUploadAll, allW,
                     () => _runUploadQueue.Count == 0 && !_allUploaded && !UploadBelowFloor && _uploadBlock != UploadBlock.Off))),
-            RunIconButton(() => CopiedFlashing() ? _checkmarkPng : _linkPng,
+            // Copy link is an upload hint too: hidden on an unsupported region (Delete stays at the row's right edge).
+            new ConditionalElement(() => CurrentRegionUploadable, RunIconButton(() => CopiedFlashing() ? _checkmarkPng : _linkPng,
                 hover => CopiedFlashing() ? Readable(SuccessColor(), NeutralFill()) : hover ? TextColor() : MutedColor(),
-                danger: false, CopyUploadLink, () => _selUrl != null),
+                danger: false, CopyUploadLink, () => _selUrl != null)),
             RunIconButton(() => _trashPng, _ => Readable(ProblemText, NeutralFill()),
                 danger: true, AskDeleteSelected, () => _selectedSession != null),
         }, Gap: 6f);
@@ -156,6 +160,9 @@ public sealed partial class Plugin
                 UploadBlock.NoRunId => _loc.T("history.upload.status.noRunId"),
                 UploadBlock.OldRun  => _loc.T("history.upload.status.oldRun"),
                 UploadBlock.Update  => _loc.T("history.upload.status.update"),
+                // Only reachable for a retained payload recorded under a region the server refuses (e.g. "unknown",
+                // captured before detection latched) on a client that CAN upload — an unsupported client hides the row.
+                UploadBlock.Region  => _loc.T("history.upload.status.region"),
                 _                   => _loc.T("history.upload.status.off"),
             });
         }

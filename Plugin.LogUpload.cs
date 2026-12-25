@@ -92,19 +92,7 @@ public sealed partial class Plugin
     private CombatLogAssembler LogAssembler
         => _logAssembler ??= new CombatLogAssembler(_services);
 
-    private bool _warnedUnknownRegion;
-
-    /// <summary>Spec §2: withhold uploads when the install's region is undetected; environment.region config rescues.</summary>
-    private bool RegionKnownOrWarn()
-    {
-        if (_services.GameEnvironment.Region != GameRegion.Unknown) return true;
-        if (!_warnedUnknownRegion)
-        {
-            _warnedUnknownRegion = true;
-            _services.Log.Warning("[CombatMeter.SP1] Game region UNKNOWN — uploads withheld. Set environment.region (sea|jp) in stellar.framework.config.json to override.");
-        }
-        return false;
-    }
+    // Region gate (Sea/Jp allowlist — RegionUploadableOrWarn, RefuseUploadForRegion) lives in Plugin.RegionGate.cs.
 
     // -----------------------------------------------------------------------
     // Settings accessors (expose to Plugin.Settings.cs if a UI toggle is added)
@@ -210,15 +198,14 @@ public sealed partial class Plugin
             RetainWithoutUpload(entry, replayDoc);
             return false;
         }
-        if (!RegionKnownOrWarn())
+        if (!RegionUploadableOrWarn())
         {
             // Fix 2026-08-14: this branch used to CLEAR the capture buffer — destroying the captured events
             // and writing NO container, so the prepared replay doc's only custody was the one-shot
             // positions POST in FinalizeAndMaybeUploadReplay (a failure there = permanent loss). Retain
-            // exactly like the policy-off / tier paths above so the run's true bodies survive locally
-            // for a later manual push. (The retained summary bakes region "unknown" — a verbatim push
-            // before environment.region is configured will be refused server-side, but the bytes are
-            // no longer destroyed.)
+            // exactly like the policy-off / tier paths above so the run's true bodies survive locally.
+            // (The retained summary bakes the unsupported region code, so a later hand push of it is
+            // refused LOCALLY by the stored-region check in UploadHistoryEntry — never sent mis-tagged.)
             RetainWithoutUpload(entry, replayDoc);
             return false;
         }
@@ -254,6 +241,9 @@ public sealed partial class Plugin
             MarkUploadStateDirty(entry);
             return;
         }
+        // Region (fix 2026-12-25): a hand push from a client the log server doesn't serve (Global/CN/TW/unknown)
+        // is refused here, ahead of BOTH send paths below — the verbatim re-upload used to skip this gate.
+        if (!CurrentRegionUploadable) { RefuseUploadForRegion(entry, storedRegion: null); return; }
 
         // Spec § 2.4: a hand push proceeds unless the archived run's kind has stats `off`. The kind comes
         // from the ENTRY's stored scene name, so a re-upload after a relaunch resolves the kind the run
@@ -281,9 +271,17 @@ public sealed partial class Plugin
             return;
         }
 
-        if (TryLoadReUpload(entry, out var payload)) { ReplayReUpload(entry, payload); return; }
+        if (TryLoadReUpload(entry, out var payload))
+        {
+            // The payload replays VERBATIM, region included — a run retained under `unknown` (or a since-removed
+            // environment.region override) must not go out under that tag, whatever the current client is.
+            if (RegionGate.IsUploadableCode(payload.Region)) ReplayReUpload(entry, payload);
+            else RefuseUploadForRegion(entry, payload.Region);
+            return;
+        }
 
         // Pre-feature entry (no retained payload): today's fallback — assemble from the entry, no chunks/positions.
+        // Its header region is the CURRENT client's, already gated above (AssembleAndUpload re-checks it).
         // EMPTY-BUT-TRUNCATED: no event stream to send, and `truncatedEvents` is how the summary says so
         AssembleAndUpload(entry, SpoolSegment.EmptyTruncated, flushBuffer: false, replayDoc: null);
     }
@@ -385,7 +383,7 @@ public sealed partial class Plugin
     private bool AssembleAndUpload(EncounterHistoryEntry entry, SpoolSegment? segment,
                                    bool flushBuffer, PositionUploadDoc? replayDoc, bool replaySendAllowed = true)
     {
-        if (!flushBuffer && !RegionKnownOrWarn()) return false;
+        if (!flushBuffer && !RegionUploadableOrWarn()) return false;
 
         var fired = false;
         try

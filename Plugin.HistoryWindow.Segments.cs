@@ -62,11 +62,16 @@ public sealed partial class Plugin
         new TextElement(() => _segCaption.Get(_loc.T("history.segments")), Color: () => MutedColor(), NoWrap: true, FontSize: 11)
             { Bold = true },
         new SpacerElement(0f),   // flexible: the legend sits at the right edge
-        StatusDot(() => SuccessColor()),
-        SegHint(() => _loc.T("history.segments.uploaded")),
-        SegHint(() => "·"),
-        HollowDot(),
-        SegHint(() => _loc.T("history.segments.notYet")),
+        // No legend on a client region the log server doesn't accept (option B: no upload hints at all). The SegHeadH
+        // strut keeps the header height, and the legend is right-aligned, so nothing else moves.
+        new ConditionalElement(() => CurrentRegionUploadable, new RowElement(new HudElement[]
+        {
+            StatusDot(() => SuccessColor()),
+            SegHint(() => _loc.T("history.segments.uploaded")),
+            SegHint(() => "·"),
+            HollowDot(),
+            SegHint(() => _loc.T("history.segments.notYet")),
+        }, Gap: 4f)),
     }, Gap: 4f);
 
     private HudElement SegHint(Func<string> text)
@@ -150,7 +155,8 @@ public sealed partial class Plugin
                 new ColumnElement(new HudElement[]
                 {
                     new SpacerElement(0f, 6f),
-                    SegmentDot(slot),
+                    // Unsupported region: no upload dot, but a same-size blank keeps the card's text width (fixed textW).
+                    new ConditionalElement(() => CurrentRegionUploadable, SegmentDot(slot), new SpacerElement(DotSize, DotSize)),
                     new SpacerElement(0f, SegCardH - 6f - DotSize - 0.02f),   // − the two 0.01 gaps: exactly 36
                 }, Gap: 0.01f),
                 new SpacerElement(inset - gap, 1f),          // right inset

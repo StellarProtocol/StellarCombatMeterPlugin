@@ -212,9 +212,11 @@
          until the release. MUST be flipped to plain "2.39.0" on all three (and the test project) once framework
          2.39.0 publishes (purge ~/.nuget/packages/stellar.*/2.39.0-local.rowbadge.* first); the registry
          manifest's minimum framework becomes 2.39.0 at that same release (was 2.33.0). -->
-    <PackageReference Include="Stellar.Abstractions" Version="2.39.0" />
-    <PackageReference Include="Stellar.PluginContracts" Version="2.39.0" />
-    <PackageReference Include="Stellar.Plugin.InteropRefs" Version="2.39.0" />
+    <!-- 2.42.0 for CombatMeter 3.2.0: region detection from the running game (the upload region gate relies on it). The
+         registry manifest's minimum framework becomes 2.42.0 at that release. -->
+    <PackageReference Include="Stellar.Abstractions" Version="2.42.0" />
+    <PackageReference Include="Stellar.PluginContracts" Version="2.42.0" />
+    <PackageReference Include="Stellar.Plugin.InteropRefs" Version="2.42.0" />
     <!-- Managed ECDSA. System.Security.Cryptography's ECDsa is OS/CNG-backed and its SignData throws
          NTE_NOT_SUPPORTED (0x80090029) under Wine/Proton, breaking signed uploads + per-install claims
          (P2-SIGNING, 2026-06-30). BouncyCastle is pure-managed — works identically on Windows AND Wine.

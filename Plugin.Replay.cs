@@ -483,8 +483,7 @@ public sealed partial class Plugin
         }
     }
 
-    /// <summary>
-    /// Fires the fire-and-forget positions upload for an already-assembled <paramref name="doc"/>
+    /// <summary>Fires the fire-and-forget positions upload for an already-assembled <paramref name="doc"/>
     /// (see <see cref="PrepareReplayDoc"/>). Never throws. Returns <c>true</c> when the doc was handed
     /// off to the upload queue (the synchronous dispatch did not throw) — the signal that gates the
     /// watermark advance (owner default 2); <c>false</c> only when the dispatch itself threw, in which
@@ -493,9 +492,10 @@ public sealed partial class Plugin
     /// carries no region of its own, and this call site has no <c>CombatLog</c> in scope (both of
     /// <c>UploadReplayDoc</c>'s callers — the summary-upload callback legs in Plugin.LogUpload.cs and
     /// the no-summary-fired path in Plugin.History.cs — only have <c>replayDoc</c>, not the log).
-    /// </summary>
+    /// Region not Sea/Jp ⇒ sends NOTHING, returns <c>true</c> (MaybeUploadLog's refusal already RETAINED the doc).</summary>
     internal bool UploadReplayDoc(PositionUploadDoc doc)
     {
+        if (!RegionUploadableOrWarn()) return true;   // fix 2026-12-25: this leg used to POST positions tagged `unknown`
         try
         {
             PositionUploader.UploadFireAndForget(_services.GameEnvironment.RegionCode, doc, (ok, status, err) =>
