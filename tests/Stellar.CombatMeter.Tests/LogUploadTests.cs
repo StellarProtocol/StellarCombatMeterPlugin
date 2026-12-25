@@ -1117,21 +1117,6 @@ public sealed class LogUploadTests
     // Task 11: BuildPrecheckHeader carries the real region from the log header.
     // -------------------------------------------------------------------------
 
-    // The site refuses a 3.2.0+ upload whose server channel is missing or does not match the region label.
-    [Theory]
-    [InlineData(4, true)]
-    [InlineData(null, false)]
-    public void Header_CarriesThePublishChannel_OnlyWhenKnown(int? channel, bool written)
-    {
-        var enc = new Encounter("dungeon", 77L, null, 100, 0, null, 0, null, null, 0,
-            "kill", 1000L, 2000L, 1000L, 0);
-        var header = new LogHeader("cm-channel", 2000L, "4.7", "sea", null, null, "public",
-            enc, new Uploader(55L, "sig", "nonce"), PublishChannel: channel);
-        var json = CombatLogWriter.Write(new CombatLog(1, header, new Dictionary<string, Actor>(), Array.Empty<CombatLogEvent>()));
-        Assert.Equal(written, json.Contains("\"region\":\"sea\",\"publishChannel\":4"));
-        Assert.Equal(written, json.Contains("publishChannel"));
-    }
-
     [Fact]
     public void PrecheckHeader_CarriesRegion()
     {

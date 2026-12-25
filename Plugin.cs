@@ -208,7 +208,6 @@ public sealed partial class Plugin : IStellarPlugin
 
         _services.CombatEvents.CombatEventOccurred += OnCombatEvent;
         _services.Framework.Update                 += OnUpdate;
-        _services.ClientState.SceneChanged         += LatchGameServer;   // before the archive handler, so its uploads know the server
         _services.ClientState.SceneChanged         += OnSceneChanged;
         _services.ClientState.SceneChanged         += OnSceneChangedClearLiveBuffs;   // rDPS phase 2 live-buff set (Plugin.BuffKeyframe.cs)
         WireSocialCapture();
@@ -326,7 +325,6 @@ public sealed partial class Plugin : IStellarPlugin
         _services.CombatEvents.CombatEventOccurred -= OnCombatEvent;
         _services.Framework.Update                 -= OnUpdate;
         _services.ClientState.SceneChanged         -= OnSceneChanged;
-        _services.ClientState.SceneChanged         -= LatchGameServer;
         _services.ClientState.SceneChanged         -= OnSceneChangedClearLiveBuffs;
         UnwireSocialCapture();
         _services.Loadout.LiveStateChanged         -= OnLoadoutLiveStateChanged;

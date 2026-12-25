@@ -537,7 +537,6 @@
   "upload.policy.help": "   otomatis = unggah sendiri · manual = hanya saat Anda tekan unggah · mati = tidak pernah.",
   "upload.refreshContent": "Segarkan daftar konten",
   "upload.segment": "⤓ Unggah segmen",
-  "upload.serverUnsupported": "Upload nonaktif: saat ini hanya server SEA dan Jepang/Korea yang didukung.",
   "upload.status.noRunId": "Diarsipkan sebelum run-id disimpan — jalankan ulang untuk mengunggah.",
   "upload.status.offForContent": "Unggahan konten ini disetel mati — run tetap tercatat lokal. Nyalakan selnya di Pengaturan untuk mengirim.",
   "upload.status.oldVersion": "Direkam oleh build usang — tersimpan lokal, tapi server tidak menerimanya (bahkan setelah diperbarui). Perbarui plugin agar run baru terunggah.",

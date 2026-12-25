@@ -116,7 +116,7 @@ internal static partial class CombatLogWriter   // Spec B bucket half: CombatLog
         w.Name("logId").Str(h.LogId);
         w.Name("capturedAtMs").Number(h.CapturedAtMs);
         w.Name("gameVersion").Str(h.GameVersion);
-        w.Name("region").Str(h.Region); if (h.PublishChannel is { } channel) w.Name("publishChannel").Number(channel);
+        w.Name("region").Str(h.Region);
         if (h.FrameworkVer != null) w.Name("frameworkVer").Str(h.FrameworkVer);
         if (h.PluginVer != null) w.Name("pluginVer").Str(h.PluginVer);
         w.Name("privacy").Str(h.Privacy);

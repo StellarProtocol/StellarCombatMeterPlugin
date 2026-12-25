@@ -489,7 +489,7 @@ public sealed partial class Plugin
     /// off to the upload queue (the synchronous dispatch did not throw) — the signal that gates the
     /// watermark advance (owner default 2); <c>false</c> only when the dispatch itself threw, in which
     /// case the caller keeps the watermark so the window re-uploads next time. Region comes straight
-    /// from <see cref="UploadRegion"/> — <c>PositionUploadDoc</c>
+    /// from <see cref="Stellar.Abstractions.Services.IGameEnvironment"/> — <c>PositionUploadDoc</c>
     /// carries no region of its own, and this call site has no <c>CombatLog</c> in scope (both of
     /// <c>UploadReplayDoc</c>'s callers — the summary-upload callback legs in Plugin.LogUpload.cs and
     /// the no-summary-fired path in Plugin.History.cs — only have <c>replayDoc</c>, not the log).
@@ -498,7 +498,7 @@ public sealed partial class Plugin
     {
         try
         {
-            PositionUploader.UploadFireAndForget(UploadRegion, doc, (ok, status, err) =>
+            PositionUploader.UploadFireAndForget(_services.GameEnvironment.RegionCode, doc, (ok, status, err) =>
             {
                 if (ok) _services.Log.Info(
                     $"[CombatMeter.Replay] positions OK (HTTP {status}) levelUuid={doc.LevelUuid}");

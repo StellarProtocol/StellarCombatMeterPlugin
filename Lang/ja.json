@@ -537,7 +537,6 @@
   "upload.policy.help": "   自動 = 自動アップロード · 手動 = アップロード押下時のみ · オフ = しない。",
   "upload.refreshContent": "コンテンツリストを更新",
   "upload.segment": "⤓ セグメントをアップロード",
-  "upload.serverUnsupported": "アップロードは無効です。現在対応しているサーバーはSEAと日本・韓国のみです。",
   "upload.status.noRunId": "ラン ID 保存前にアーカイブされました — 再度戦闘してアップロードしてください。",
   "upload.status.offForContent": "このコンテンツのアップロードはオフです — ランはローカルに記録されています。設定でセルをオンにして送信してください。",
   "upload.status.oldVersion": "旧ビルドで記録されました — ローカル保存済みですが、サーバーは受け付けません（更新後も）。新しいランをアップロードするにはプラグインを更新してください。",

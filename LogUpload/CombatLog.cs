@@ -92,10 +92,7 @@ internal sealed record LogHeader(
     // Task 8: planned chunk count for the auto path's chunked-upload follow-up
     // (POST .../run/{region}/{levelUuid}/events per chunk). 0 on the manual path (no chunks; events: []
     // is the whole story). Always emitted (even 0) so the server knows whether to await chunks.
-    int EventChunks = 0,
-    // The game's own server channel (GameServer). The site refuses a 3.2.0+ upload without it, or one that
-    // does not match Region. Omitted from the JSON when null.
-    int? PublishChannel = null);
+    int EventChunks = 0);
 
 internal sealed record Encounter(
     string Kind, long LevelUuid, string? DungeonGuid, int MapId, int LineId,
