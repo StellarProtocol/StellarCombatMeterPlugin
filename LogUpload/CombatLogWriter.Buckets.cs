@@ -64,7 +64,7 @@ internal static partial class CombatLogWriter
 
     // One canonical skill-row emitter, shared with the whole-fight WriteSkillMap — per-bucket rows are
     // the SAME wire shape (the bucket store simply leaves luckys/critLuckys/top/min at 0).
-    private static void WriteSkillRows(JsonWriter w, IReadOnlyList<SkillAgg> rows)
+    internal static void WriteSkillRows(JsonWriter w, IReadOnlyList<SkillAgg> rows)
     {
         w.BeginArray();
         foreach (var s in rows)
@@ -74,6 +74,7 @@ internal static partial class CombatLogWriter
             w.Name("hits").Number(s.Hits); w.Name("crits").Number(s.Crits);
             w.Name("luckys").Number(s.Luckys); w.Name("critLuckys").Number(s.CritLuckys);
             w.Name("top").Number(s.Top); w.Name("min").Number(s.Min);
+            if (s.Effective is { } eff) w.Name("eff").Number(eff);
             w.EndObject();
         }
         w.EndArray();

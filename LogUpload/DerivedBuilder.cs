@@ -34,7 +34,7 @@ internal static class DerivedBuilder
                     dl.Add(new SkillAgg(sid, sk.Total, sk.Hits, sk.Crits, sk.Luckys, sk.CritLuckys, sk.TopHit, sk.MinHit));
                 // Heal rows use the SEPARATE heal counters (damage Hits/Crits were wrong for hybrids).
                 if (sk.HealTotal > 0)
-                    hl.Add(new SkillAgg(sid, sk.HealTotal, sk.HealHits, sk.HealCrits, sk.HealLuckys, 0, sk.HealTop, 0));
+                    hl.Add(new SkillAgg(sid, sk.HealTotal, sk.HealHits, sk.HealCrits, sk.HealLuckys, 0, sk.HealTop, 0, sk.HealEffective));
             }
             var tl = new List<TakenAgg>();
             foreach (var (sid, inc) in s.IncomingBySkill) tl.Add(new TakenAgg(sid, inc.Total, inc.Hits, inc.TopHit));
